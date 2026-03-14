@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiTech — Sistema de Gestão</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   VARIÁVEIS DE TEMA (dinâmicas)
+═══════════════════════════════════════════ */
+:root {
+  --primary:        #0066FF;
+  --primary-dark:   #0047CC;
+  --primary-light:  #3385FF;
+  --accent:         #00D4FF;
+  --sidebar-bg:     #0A0F1E;
+  --sidebar-text:   #C8D6F0;
+  --sidebar-hover:  rgba(0,102,255,0.15);
+  --sidebar-active: rgba(0,102,255,0.25);
+  --sidebar-border: rgba(0,102,255,0.2);
+  --sidebar-width:  260px;
+  --topbar-h:       64px;
+  --body-bg:        #F0F4FF;
+  --card-bg:        #FFFFFF;
+  --text-main:      #0D1B3E;
+  --text-muted:     #6B7A99;
+  --border:         #E2E8F8;
+  --success:        #10B981;
+  --warning:        #F59E0B;
+  --danger:         #EF4444;
+  --info:           #06B6D4;
+  --shadow-sm:      0 2px 8px rgba(0,40,120,0.08);
+  --shadow-md:      0 4px 20px rgba(0,40,120,0.12);
+  --shadow-lg:      0 8px 40px rgba(0,40,120,0.18);
+  --radius:         14px;
+  --radius-sm:      8px;
+  --transition:     0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* TEMAS */
+.theme-emerald  { --primary:#059669; --primary-dark:#047857; --primary-light:#10B981; --accent:#34D399; --sidebar-bg:#052E16; --sidebar-border:rgba(5,150,105,0.25); --sidebar-hover:rgba(5,150,105,0.15); --sidebar-active:rgba(5,150,105,0.25); }
+.theme-violet   { --primary:#7C3AED; --primary-dark:#6D28D9; --primary-light:#8B5CF6; --accent:#A78BFA; --sidebar-bg:#120D24; --sidebar-border:rgba(124,58,237,0.25); --sidebar-hover:rgba(124,58,237,0.15); --sidebar-active:rgba(124,58,237,0.25); }
+.theme-ruby     { --primary:#DC2626; --primary-dark:#B91C1C; --primary-light:#EF4444; --accent:#F87171; --sidebar-bg:#1C0808; --sidebar-border:rgba(220,38,38,0.25); --sidebar-hover:rgba(220,38,38,0.15); --sidebar-active:rgba(220,38,38,0.25); }
+.theme-amber    { --primary:#D97706; --primary-dark:#B45309; --primary-light:#F59E0B; --accent:#FCD34D; --sidebar-bg:#1C1208; --sidebar-border:rgba(217,119,6,0.25); --sidebar-hover:rgba(217,119,6,0.15); --sidebar-active:rgba(217,119,6,0.25); }
+.theme-slate    { --primary:#334155; --primary-dark:#1E293B; --primary-light:#475569; --accent:#94A3B8; --sidebar-bg:#0F172A; --sidebar-border:rgba(51,65,85,0.4); --sidebar-hover:rgba(51,65,85,0.3); --sidebar-active:rgba(51,65,85,0.5); }
+
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--body-bg);
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition);
+}
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  transition: width var(--transition), transform var(--transition);
+  overflow: hidden;
+  border-right: 1px solid var(--sidebar-border);
+}
+
+.sidebar.collapsed {
+  width: 64px;
+}
+
+/* Logo area */
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  height: var(--topbar-h);
+  border-bottom: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.logo-mark {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.logo-mark svg { width: 36px; height: 36px; }
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity var(--transition);
+}
+
+.sidebar.collapsed .logo-text { opacity: 0; pointer-events: none; }
+
+.logo-name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+.logo-name span {
+  color: var(--accent);
+}
+
+.logo-tagline {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--sidebar-text);
+  opacity: 0.6;
+  margin-top: 2px;
+}
+
+/* Toggle button */
+.sidebar-toggle {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  background: var(--primary);
+  border: 2px solid var(--sidebar-bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: white;
+  font-size: 10px;
+  z-index: 10;
+  transition: background var(--transition), transform var(--transition);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.sidebar-toggle:hover { background: var(--primary-dark); }
+.sidebar.collapsed .sidebar-toggle { transform: translateY(-50%) rotate(180deg); right: -14px; }
+
+/* Nav sections */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sidebar-border) transparent;
+}
+
+.nav-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--sidebar-text);
+  opacity: 0.4;
+  padding: 16px 20px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity var(--transition);
+}
+
+.sidebar.collapsed .nav-section-label { opacity: 0; }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all var(--transition);
+  border-radius: 0;
+  white-space: nowrap;
+  position: relative;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  margin: 1px 8px;
+  border-radius: var(--radius-sm);
+}
+
+.nav-item:hover {
+  background: var(--sidebar-hover);
+  color: #FFFFFF;
+}
+
+.nav-item.active {
+  background: var(--sidebar-active);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  background: var(--primary);
+  border-radius: 0 3px 3px 0;
+  margin-left: -8px;
+}
+
+.nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  color: var(--primary-light);
+  transition: color var(--transition);
+}
+
+.nav-item.active .nav-icon,
+.nav-item:hover .nav-icon { color: var(--accent); }
+
+.nav-label {
+  opacity: 1;
+  transition: opacity var(--transition);
+}
+.sidebar.collapsed .nav-label { opacity: 0; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+  min-width: 20px;
+  text-align: center;
+  transition: opacity var(--transition);
+}
+.sidebar.collapsed .nav-badge { opacity: 0; }
+
+/* Sidebar bottom */
+.sidebar-bottom {
+  padding: 12px 8px;
+  border-top: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+}
+
+.user-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition);
+  overflow: hidden;
+}
+
+.user-card:hover { background: var(--sidebar-hover); }
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.user-info {
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity var(--transition);
+}
+.sidebar.collapsed .user-info { opacity: 0; }
+
+.user-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 1.2;
+}
+
+.user-role {
+  font-size: 11px;
+  color: var(--sidebar-text);
+  opacity: 0.6;
+}
+
+/* ═══════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════ */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--topbar-h);
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  z-index: 900;
+  transition: left var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+
+.sidebar.collapsed ~ .topbar,
+.sidebar.collapsed ~ .main-content .topbar { left: 64px; }
+
+body.sidebar-collapsed .topbar { left: 64px; }
+
+.topbar-breadcrumb {
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topbar-breadcrumb strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.topbar-spacer { flex: 1; }
+
+/* Search */
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--body-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 14px;
+  width: 240px;
+  transition: all var(--transition);
+}
+
+.topbar-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0,102,255,0.1);
+  background: white;
+}
+
+.topbar-search input {
+  border: none;
+  background: none;
+  outline: none;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  color: var(--text-main);
+  width: 100%;
+}
+
+.topbar-search input::placeholder { color: var(--text-muted); }
+
+.topbar-search i { color: var(--text-muted); font-size: 13px; }
+
+/* Topbar actions */
+.topbar-actions { display: flex; align-items: center; gap: 4px; }
+
+.topbar-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 16px;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.topbar-btn:hover {
+  background: var(--body-bg);
+  color: var(--primary);
+}
+
+.topbar-btn .badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  border: 2px solid var(--card-bg);
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+/* Topbar user */
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+
+.topbar-user:hover { background: var(--body-bg); }
+
+.topbar-user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.topbar-user-info { line-height: 1.2; }
+.topbar-user-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.topbar-user-role { font-size: 11px; color: var(--text-muted); }
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════ */
+.main-content {
+  margin-left: var(--sidebar-width);
+  padding-top: var(--topbar-h);
+  transition: margin-left var(--transition);
+  min-height: 100vh;
+}
+
+body.sidebar-collapsed .main-content { margin-left: 64px; }
+
+.page-content {
+  padding: 28px 28px 40px;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════
+   PAGE HEADER
+═══════════════════════════════════════════ */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.page-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+.page-actions { display: flex; gap: 10px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  transition: all var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 4px 14px rgba(0,102,255,0.3);
+}
+
+.btn-primary:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0,102,255,0.4);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+.btn-outline:hover {
+  background: var(--body-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ═══════════════════════════════════════════
+   CARDS STATS
+═══════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 1200px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .stats-grid { grid-template-columns: 1fr; } }
+
+.stat-card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 22px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+  cursor: default;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.stat-card:hover::before { opacity: 1; }
+
+.stat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.stat-icon-wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -1px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.stat-change.up   { color: var(--success); }
+.stat-change.down { color: var(--danger); }
+
+.stat-change-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+/* ═══════════════════════════════════════════
+   MAIN GRID
+═══════════════════════════════════════════ */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title i {
+  color: var(--primary);
+  font-size: 13px;
+}
+
+.card-action {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 6px;
+  transition: background var(--transition);
+}
+
+.card-action:hover { background: rgba(0,102,255,0.08); }
+
+.card-body { padding: 20px 22px; }
+
+/* ═══════════════════════════════════════════
+   CHART ÁREA (simulado)
+═══════════════════════════════════════════ */
+.chart-wrap {
+  padding: 20px 22px;
+  height: 240px;
+  position: relative;
+}
+
+.chart-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 12px;
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 160px;
+  padding-bottom: 4px;
+}
+
+.chart-bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.chart-bar {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  cursor: pointer;
+  transition: filter var(--transition), opacity var(--transition);
+  min-height: 4px;
+}
+
+.chart-bar:hover { filter: brightness(1.1); }
+
+.chart-bar.receitas {
+  background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+  opacity: 0.9;
+}
+
+.chart-bar.despesas {
+  background: linear-gradient(180deg, var(--danger), #C53030);
+  opacity: 0.6;
+}
+
+.chart-bar-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 20px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* ═══════════════════════════════════════════
+   OS RECENTES
+═══════════════════════════════════════════ */
+.os-list { padding: 8px 0; }
+
+.os-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 22px;
+  transition: background var(--transition);
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+}
+
+.os-item:last-child { border-bottom: none; }
+.os-item:hover { background: var(--body-bg); }
+
+.os-num {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--primary);
+  background: rgba(0,102,255,0.08);
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.os-info { flex: 1; min-width: 0; }
+
+.os-client {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.os-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.os-status {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.status-aberta       { background: rgba(6,182,212,0.12);  color: var(--info); }
+.status-andamento    { background: rgba(245,158,11,0.12); color: var(--warning); }
+.status-finalizada   { background: rgba(16,185,129,0.12); color: var(--success); }
+.status-cancelada    { background: rgba(239,68,68,0.12);  color: var(--danger); }
+.status-aguardando   { background: rgba(124,58,237,0.12); color: #7C3AED; }
+
+/* ═══════════════════════════════════════════
+   AGENDAMENTOS HOJE
+═══════════════════════════════════════════ */
+.agenda-list { padding: 8px 0; }
+
+.agenda-item {
+  display: flex;
+  gap: 14px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.agenda-item:last-child { border-bottom: none; }
+.agenda-item:hover { background: var(--body-bg); }
+
+.agenda-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+}
+
+.agenda-hour {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.agenda-ampm {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.agenda-line {
+  width: 2px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.agenda-content { flex: 1; }
+
+.agenda-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.agenda-tech {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ═══════════════════════════════════════════
+   SEGUNDA LINHA DO DASHBOARD
+═══════════════════════════════════════════ */
+.row-2 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1100px) { .row-2 { grid-template-columns: 1fr; } }
+
+/* Estoque crítico */
+.stock-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-item:last-child { border-bottom: none; }
+
+.stock-icon {
+  width: 36px;
+  height: 36px;
+  background: rgba(239,68,68,0.1);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.stock-info { flex: 1; min-width: 0; }
+
+.stock-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stock-qty {
+  font-size: 11px;
+  color: var(--danger);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.stock-progress {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.stock-bar {
+  height: 100%;
+  background: var(--danger);
+  border-radius: 2px;
+}
+
+/* Técnicos */
+.tech-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tech-item:last-child { border-bottom: none; }
+
+.tech-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.tech-info { flex: 1; }
+
+.tech-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
+.tech-spec { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.tech-os-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(0,102,255,0.08);
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   NOTIFICAÇÕES PANEL
+═══════════════════════════════════════════ */
+.notif-panel {
+  position: fixed;
+  top: var(--topbar-h);
+  right: -380px;
+  width: 360px;
+  bottom: 0;
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 800;
+  transition: right var(--transition);
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-panel.open { right: 0; }
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notif-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.notif-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: var(--body-bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+
+.notif-close:hover { background: var(--border); color: var(--text-main); }
+
+.notif-list { flex: 1; overflow-y: auto; }
+
+.notif-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.notif-item:hover { background: var(--body-bg); }
+.notif-item.unread { background: rgba(0,102,255,0.03); }
+
+.notif-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.notif-content { flex: 1; }
+.notif-msg { font-size: 13px; color: var(--text-main); font-weight: 500; line-height: 1.4; }
+.notif-time { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* ═══════════════════════════════════════════
+   THEME PICKER PANEL
+═══════════════════════════════════════════ */
+.theme-panel {
+  position: fixed;
+  top: var(--topbar-h);
+  right: -320px;
+  width: 300px;
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  z-index: 800;
+  transition: right var(--transition);
+  border-radius: 0 0 0 var(--radius);
+}
+
+.theme-panel.open { right: 0; }
+
+.theme-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.theme-panel-title { font-size: 14px; font-weight: 700; color: var(--text-main); }
+
+.theme-close {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: var(--body-bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all var(--transition);
+}
+.theme-close:hover { background: var(--border); }
+
+.theme-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 14px 20px 8px;
+}
+
+.theme-colors {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 0 20px 16px;
+}
+
+.theme-swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  cursor: pointer;
+  border: 3px solid transparent;
+  transition: all var(--transition);
+  position: relative;
+}
+
+.theme-swatch.active {
+  border-color: var(--text-main);
+  transform: scale(1.1);
+}
+
+.theme-swatch:hover { transform: scale(1.05); }
+
+.theme-swatch::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity var(--transition);
+}
+
+.theme-swatch.active::after { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   TOOLTIP
+═══════════════════════════════════════════ */
+.sidebar.collapsed .nav-item {
+  position: relative;
+}
+
+.sidebar.collapsed .nav-item::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 64px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--sidebar-bg);
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
+  box-shadow: var(--shadow-md);
+  z-index: 1100;
+  border: 1px solid var(--sidebar-border);
+}
+
+.sidebar.collapsed .nav-item:hover::after { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   OVERLAY
+═══════════════════════════════════════════ */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 700;
+  backdrop-filter: blur(2px);
+}
+.overlay.show { display: block; }
+
+/* ═══════════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ═══════════════════════════════════════════
+   QUICK ACTIONS BAR
+═══════════════════════════════════════════ */
+.quick-actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: 'Sora', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  transition: all var(--transition);
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-btn i {
+  font-size: 15px;
+  color: var(--primary);
+}
+
+/* ═══════════════════════════════════════════
+   FINANCIAL MINI CARDS
+═══════════════════════════════════════════ */
+.financial-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fin-mini {
+  background: var(--body-bg);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.fin-mini-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.fin-mini-value {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Animação de contagem */
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.stat-value { animation: countUp 0.5s ease forwards; }
+
+/* ═══════════════════════════════════════════
+   PULSING DOT
+═══════════════════════════════════════════ */
+.pulse-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  position: relative;
+}
+
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--success);
+  animation: pulse 1.5s ease infinite;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ OVERLAY ═══════ -->
+<div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
+
+<!-- ═══════════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="10" fill="var(--primary)"/>
+        <!-- Monitor -->
+        <rect x="6" y="8" width="24" height="15" rx="2" stroke="white" stroke-width="1.8" fill="none"/>
+        <rect x="14" y="23" width="8" height="3" fill="white" opacity="0.7"/>
+        <rect x="11" y="26" width="14" height="1.5" rx="0.75" fill="white" opacity="0.5"/>
+        <!-- Circuit lines -->
+        <line x1="10" y1="14" x2="16" y2="14" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="10" y1="17" x2="14" y2="17" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="22" cy="15.5" r="3" stroke="white" stroke-width="1.5" fill="none"/>
+        <circle cx="22" cy="15.5" r="1" fill="var(--accent)"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <div class="logo-name">Di<span>Tech</span></div>
+      <div class="logo-tagline">Gestão de Serviços</div>
+    </div>
+  </div>
+
+  <!-- Toggle (seta de retração) -->
+  <div class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" title="Retrair menu">
+    <i class="fa-solid fa-chevron-left"></i>
+  </div>
+
+  <!-- Nav -->
+  <nav class="sidebar-nav">
+
+    <div class="nav-section-label">Principal</div>
+
+    <a class="nav-item active" data-label="Dashboard">
+      <i class="nav-icon fa-solid fa-gauge-high"></i>
+      <span class="nav-label">Dashboard</span>
+    </a>
+
+    <div class="nav-section-label">Atendimento</div>
+
+    <a class="nav-item" data-label="Ordens de Serviço">
+      <i class="nav-icon fa-solid fa-screwdriver-wrench"></i>
+      <span class="nav-label">Ordens de Serviço</span>
+      <span class="nav-badge">12</span>
+    </a>
+
+    <a class="nav-item" data-label="Agendamentos">
+      <i class="nav-icon fa-solid fa-calendar-check"></i>
+      <span class="nav-label">Agendamentos</span>
+      <span class="nav-badge">3</span>
+    </a>
+
+    <a class="nav-item" data-label="Clientes">
+      <i class="nav-icon fa-solid fa-users"></i>
+      <span class="nav-label">Clientes</span>
+    </a>
+
+    <a class="nav-item" data-label="Técnicos">
+      <i class="nav-icon fa-solid fa-user-gear"></i>
+      <span class="nav-label">Técnicos</span>
+    </a>
+
+    <div class="nav-section-label">Comercial</div>
+
+    <a class="nav-item" data-label="Vendas">
+      <i class="nav-icon fa-solid fa-cart-shopping"></i>
+      <span class="nav-label">Vendas</span>
+    </a>
+
+    <a class="nav-item" data-label="Produtos / Estoque">
+      <i class="nav-icon fa-solid fa-boxes-stacked"></i>
+      <span class="nav-label">Produtos / Estoque</span>
+    </a>
+
+    <a class="nav-item" data-label="Fornecedores">
+      <i class="nav-icon fa-solid fa-truck"></i>
+      <span class="nav-label">Fornecedores</span>
+    </a>
+
+    <div class="nav-section-label">Financeiro</div>
+
+    <a class="nav-item" data-label="Contas a Receber">
+      <i class="nav-icon fa-solid fa-circle-dollar-to-slot"></i>
+      <span class="nav-label">Contas a Receber</span>
+    </a>
+
+    <a class="nav-item" data-label="Contas a Pagar">
+      <i class="nav-icon fa-solid fa-money-bill-wave"></i>
+      <span class="nav-label">Contas a Pagar</span>
+    </a>
+
+    <a class="nav-item" data-label="Contratos">
+      <i class="nav-icon fa-solid fa-file-contract"></i>
+      <span class="nav-label">Contratos</span>
+    </a>
+
+    <div class="nav-section-label">Relatórios</div>
+
+    <a class="nav-item" data-label="Relatórios">
+      <i class="nav-icon fa-solid fa-chart-bar"></i>
+      <span class="nav-label">Relatórios</span>
+    </a>
+
+    <div class="nav-section-label">Sistema</div>
+
+    <a class="nav-item" data-label="Serviços">
+      <i class="nav-icon fa-solid fa-list-check"></i>
+      <span class="nav-label">Serviços</span>
+    </a>
+
+    <a class="nav-item" data-label="Usuários">
+      <i class="nav-icon fa-solid fa-user-shield"></i>
+      <span class="nav-label">Usuários</span>
+    </a>
+
+    <a class="nav-item" data-label="Manutenção BD">
+      <i class="nav-icon fa-solid fa-database"></i>
+      <span class="nav-label">Manutenção BD</span>
+    </a>
+
+    <a class="nav-item" data-label="Configurações">
+      <i class="nav-icon fa-solid fa-gear"></i>
+      <span class="nav-label">Configurações</span>
+    </a>
+
+  </nav>
+
+  <!-- User card -->
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar">AD</div>
+      <div class="user-info">
+        <div class="user-name">Admin DiTech</div>
+        <div class="user-role">Administrador</div>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<!-- ═══════════════════════════════════════════
+     TOPBAR
+═══════════════════════════════════════════ -->
+<header class="topbar" id="topbar">
+  <div class="topbar-breadcrumb">
+    <i class="fa-solid fa-house" style="color:var(--text-muted)"></i>
+    <span style="color:var(--border)">›</span>
+    <strong>Dashboard</strong>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <!-- Search -->
+  <div class="topbar-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" placeholder="Buscar clientes, OS, produtos...">
+  </div>
+
+  <!-- Actions -->
+  <div class="topbar-actions">
+
+    <!-- Cores -->
+    <button class="topbar-btn" title="Personalizar cores" onclick="toggleThemePanel()">
+      <i class="fa-solid fa-palette"></i>
+    </button>
+
+    <!-- Notificações -->
+    <button class="topbar-btn" title="Notificações" onclick="toggleNotifPanel()">
+      <i class="fa-solid fa-bell"></i>
+      <span class="badge"></span>
+    </button>
+
+    <div class="topbar-divider"></div>
+
+    <!-- Trocar usuário -->
+    <button class="topbar-btn" title="Trocar usuário">
+      <i class="fa-solid fa-user-group"></i>
+    </button>
+
+    <!-- Sair -->
+    <button class="topbar-btn" title="Sair do sistema">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </button>
+
+    <div class="topbar-divider"></div>
+
+    <!-- User info -->
+    <div class="topbar-user">
+      <div class="topbar-user-avatar">AD</div>
+      <div class="topbar-user-info">
+        <div class="topbar-user-name">Admin DiTech</div>
+        <div class="topbar-user-role">Administrador</div>
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     MAIN CONTENT
+═══════════════════════════════════════════ -->
+<main class="main-content" id="mainContent">
+<div class="page-content">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">Painel de Controle</div>
+      <div class="page-subtitle">
+        <span class="pulse-dot"></span>
+        &nbsp; Hoje é <strong id="hoje"></strong> &nbsp;·&nbsp; Tudo funcionando normalmente
+      </div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-outline">
+        <i class="fa-solid fa-file-export"></i> Exportar
+      </button>
+      <button class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Nova OS
+      </button>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="quick-actions">
+    <button class="quick-btn"><i class="fa-solid fa-screwdriver-wrench"></i> Abrir OS</button>
+    <button class="quick-btn"><i class="fa-solid fa-calendar-plus"></i> Agendar</button>
+    <button class="quick-btn"><i class="fa-solid fa-user-plus"></i> Novo Cliente</button>
+    <button class="quick-btn"><i class="fa-solid fa-cart-plus"></i> Venda Rápida</button>
+    <button class="quick-btn"><i class="fa-solid fa-file-contract"></i> Gerar Contrato</button>
+    <button class="quick-btn"><i class="fa-solid fa-database"></i> Backup Agora</button>
+  </div>
+
+  <!-- STATS CARDS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">OS Abertas</span>
+        <div class="stat-icon-wrap" style="background:rgba(0,102,255,0.1)">
+          <i class="fa-solid fa-screwdriver-wrench" style="color:var(--primary)"></i>
+        </div>
+      </div>
+      <div class="stat-value" data-target="28">28</div>
+      <div>
+        <span class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +4</span>
+        <span class="stat-change-label">esta semana</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Receita do Mês</span>
+        <div class="stat-icon-wrap" style="background:rgba(16,185,129,0.1)">
+          <i class="fa-solid fa-circle-dollar-to-slot" style="color:var(--success)"></i>
+        </div>
+      </div>
+      <div class="stat-value" style="font-size:22px">R$ 18.420</div>
+      <div>
+        <span class="stat-change up"><i class="fa-solid fa-arrow-trend-up"></i> +12%</span>
+        <span class="stat-change-label">vs. mês anterior</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">Agendamentos Hoje</span>
+        <div class="stat-icon-wrap" style="background:rgba(245,158,11,0.1)">
+          <i class="fa-solid fa-calendar-check" style="color:var(--warning)"></i>
+        </div>
+      </div>
+      <div class="stat-value">7</div>
+      <div>
+        <span class="stat-change" style="color:var(--warning)"><i class="fa-solid fa-clock"></i> 3 pendentes</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-header">
+        <span class="stat-label">A Receber (venc.)</span>
+        <div class="stat-icon-wrap" style="background:rgba(239,68,68,0.1)">
+          <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i>
+        </div>
+      </div>
+      <div class="stat-value" style="color:var(--danger); font-size:22px">R$ 3.240</div>
+      <div>
+        <span class="stat-change down"><i class="fa-solid fa-circle-exclamation"></i> 5 títulos</span>
+        <span class="stat-change-label">vencidos</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DASHBOARD GRID -->
+  <div class="dashboard-grid">
+
+    <!-- Gráfico Financeiro -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-chart-line"></i>
+          Receitas vs Despesas — 2025
+        </div>
+        <select style="font-family:'Sora',sans-serif; font-size:12px; border:1px solid var(--border); border-radius:6px; padding:4px 8px; color:var(--text-main); background:var(--body-bg); cursor:pointer; outline:none;">
+          <option>Este ano</option>
+          <option>Último trimestre</option>
+          <option>Últimos 6 meses</option>
+        </select>
+      </div>
+
+      <div class="financial-row">
+        <div class="fin-mini">
+          <div class="fin-mini-label">Total Recebido</div>
+          <div class="fin-mini-value" style="color:var(--success)">R$ 18.420</div>
+        </div>
+        <div class="fin-mini">
+          <div class="fin-mini-label">Total Pago</div>
+          <div class="fin-mini-value" style="color:var(--danger)">R$ 9.870</div>
+        </div>
+        <div class="fin-mini">
+          <div class="fin-mini-label">Saldo Líquido</div>
+          <div class="fin-mini-value" style="color:var(--primary)">R$ 8.550</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-labels">
+          <span>Jan</span><span>Fev</span><span>Mar</span>
+          <span>Abr</span><span>Mai</span><span>Jun</span>
+          <span>Jul</span><span>Ago</span><span>Set</span>
+          <span>Out</span><span>Nov</span><span>Dez</span>
+        </div>
+        <div class="chart-bars" id="chartBars"></div>
+      </div>
+
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--primary)"></div>
+          Receitas
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--danger)"></div>
+          Despesas
+        </div>
+      </div>
+    </div>
+
+    <!-- Agendamentos hoje -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-calendar-day"></i>
+          Agenda de Hoje
+        </div>
+        <a class="card-action">Ver todos</a>
+      </div>
+      <div class="agenda-list">
+        <div class="agenda-item">
+          <div class="agenda-time">
+            <div class="agenda-hour">08:00</div>
+            <div class="agenda-ampm">AM</div>
+            <div class="agenda-line"></div>
+          </div>
+          <div class="agenda-content">
+            <div class="agenda-title">Suporte Rede - Escritório Central</div>
+            <div class="agenda-tech"><i class="fa-solid fa-user-gear"></i> Carlos Henrique</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">
+            <div class="agenda-hour">10:30</div>
+            <div class="agenda-ampm">AM</div>
+            <div class="agenda-line"></div>
+          </div>
+          <div class="agenda-content">
+            <div class="agenda-title">Formatação Notebook - João Silva</div>
+            <div class="agenda-tech"><i class="fa-solid fa-user-gear"></i> Marcos Andrade</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">
+            <div class="agenda-hour">14:00</div>
+            <div class="agenda-ampm">PM</div>
+            <div class="agenda-line"></div>
+          </div>
+          <div class="agenda-content">
+            <div class="agenda-title">Instalação CFTV - Loja Matriz</div>
+            <div class="agenda-tech"><i class="fa-solid fa-user-gear"></i> Roberto Lima</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <div class="agenda-time">
+            <div class="agenda-hour">16:30</div>
+            <div class="agenda-ampm">PM</div>
+            <div class="agenda-line"></div>
+          </div>
+          <div class="agenda-content">
+            <div class="agenda-title">Entrega e config. Desktop - Ana Paula</div>
+            <div class="agenda-tech"><i class="fa-solid fa-user-gear"></i> Carlos Henrique</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2 -->
+  <div class="row-2">
+
+    <!-- OS Recentes -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          OS Recentes
+        </div>
+        <a class="card-action">Ver todas</a>
+      </div>
+      <div class="os-list">
+        <div class="os-item">
+          <span class="os-num">OS-2025-00028</span>
+          <div class="os-info">
+            <div class="os-client">Empresa XYZ Ltda.</div>
+            <div class="os-desc">Falha na rede Wi-Fi — 3 andares</div>
+          </div>
+          <span class="os-status status-andamento">Em andamento</span>
+        </div>
+        <div class="os-item">
+          <span class="os-num">OS-2025-00027</span>
+          <div class="os-info">
+            <div class="os-client">João Pereira</div>
+            <div class="os-desc">Notebook não liga — diagnóstico</div>
+          </div>
+          <span class="os-status status-aberta">Aberta</span>
+        </div>
+        <div class="os-item">
+          <span class="os-num">OS-2025-00026</span>
+          <div class="os-info">
+            <div class="os-client">Clínica Saúde Plena</div>
+            <div class="os-desc">Instalação sistema operacional</div>
+          </div>
+          <span class="os-status status-aguardando">Ag. peça</span>
+        </div>
+        <div class="os-item">
+          <span class="os-num">OS-2025-00025</span>
+          <div class="os-info">
+            <div class="os-client">Maria Aparecida</div>
+            <div class="os-desc">Limpeza e manutenção preventiva</div>
+          </div>
+          <span class="os-status status-finalizada">Finalizada</span>
+        </div>
+        <div class="os-item">
+          <span class="os-num">OS-2025-00024</span>
+          <div class="os-info">
+            <div class="os-client">Comércio Serra Verde</div>
+            <div class="os-desc">Configuração servidor de arquivos</div>
+          </div>
+          <span class="os-status status-andamento">Em andamento</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estoque crítico -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i>
+          Estoque Crítico
+        </div>
+        <a class="card-action">Ver estoque</a>
+      </div>
+      <div class="card-body">
+        <div class="stock-item">
+          <div class="stock-icon"><i class="fa-solid fa-memory"></i></div>
+          <div class="stock-info">
+            <div class="stock-name">Memória DDR4 8GB</div>
+            <div class="stock-qty">Restam 1 un. · Mín: 5</div>
+            <div class="stock-progress"><div class="stock-bar" style="width:20%"></div></div>
+          </div>
+        </div>
+        <div class="stock-item">
+          <div class="stock-icon"><i class="fa-solid fa-hard-drive"></i></div>
+          <div class="stock-info">
+            <div class="stock-name">SSD 240GB Kingston</div>
+            <div class="stock-qty">Restam 2 un. · Mín: 5</div>
+            <div class="stock-progress"><div class="stock-bar" style="width:40%"></div></div>
+          </div>
+        </div>
+        <div class="stock-item">
+          <div class="stock-icon"><i class="fa-solid fa-plug"></i></div>
+          <div class="stock-info">
+            <div class="stock-name">Fonte 450W Corsair</div>
+            <div class="stock-qty">Restam 0 un. · Mín: 3</div>
+            <div class="stock-progress"><div class="stock-bar" style="width:5%"></div></div>
+          </div>
+        </div>
+        <div class="stock-item">
+          <div class="stock-icon"><i class="fa-solid fa-network-wired"></i></div>
+          <div class="stock-info">
+            <div class="stock-name">Cabo de Rede Cat6 (rolo 100m)</div>
+            <div class="stock-qty">Restam 1 un. · Mín: 2</div>
+            <div class="stock-progress"><div class="stock-bar" style="width:50%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Técnicos -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="fa-solid fa-user-gear"></i>
+          Técnicos — OS Ativas
+        </div>
+        <a class="card-action">Detalhes</a>
+      </div>
+      <div class="card-body">
+        <div class="tech-item">
+          <div class="tech-avatar" style="background:linear-gradient(135deg,#3B82F6,#0066FF)">CH</div>
+          <div class="tech-info">
+            <div class="tech-name">Carlos Henrique</div>
+            <div class="tech-spec">Redes · Hardware</div>
+          </div>
+          <span class="tech-os-count">8 OS</span>
+        </div>
+        <div class="tech-item">
+          <div class="tech-avatar" style="background:linear-gradient(135deg,#10B981,#059669)">MA</div>
+          <div class="tech-info">
+            <div class="tech-name">Marcos Andrade</div>
+            <div class="tech-spec">Software · S.O.</div>
+          </div>
+          <span class="tech-os-count">6 OS</span>
+        </div>
+        <div class="tech-item">
+          <div class="tech-avatar" style="background:linear-gradient(135deg,#F59E0B,#D97706)">RL</div>
+          <div class="tech-info">
+            <div class="tech-name">Roberto Lima</div>
+            <div class="tech-spec">Hardware · Manutenção</div>
+          </div>
+          <span class="tech-os-count">5 OS</span>
+        </div>
+        <div class="tech-item">
+          <div class="tech-avatar" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED)">PF</div>
+          <div class="tech-info">
+            <div class="tech-name">Paulo Ferreira</div>
+            <div class="tech-spec">Suporte Remoto</div>
+          </div>
+          <span class="tech-os-count">9 OS</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</main>
+
+<!-- ═══════════════════════════════════════════
+     NOTIFICAÇÕES PANEL
+═══════════════════════════════════════════ -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">
+    <div class="notif-title">🔔 Notificações <span style="font-size:12px;font-weight:400;color:var(--text-muted)">— 7 novas</span></div>
+    <button class="notif-close" onclick="toggleNotifPanel()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="notif-list">
+
+    <div class="notif-item unread">
+      <div class="notif-dot" style="background:rgba(239,68,68,0.1)">
+        <i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg">5 contas a receber <strong>vencidas</strong> aguardam cobrança</div>
+        <div class="notif-time">Hoje, 08:00</div>
+      </div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="notif-dot" style="background:rgba(245,158,11,0.1)">
+        <i class="fa-solid fa-calendar-xmark" style="color:var(--warning)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg"><strong>3 agendamentos</strong> para hoje sem confirmação</div>
+        <div class="notif-time">Hoje, 07:30</div>
+      </div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="notif-dot" style="background:rgba(239,68,68,0.1)">
+        <i class="fa-solid fa-database" style="color:var(--danger)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg">Último <strong>backup</strong> há 4 dias — recomendado: a cada 3 dias</div>
+        <div class="notif-time">Ontem, 23:59</div>
+      </div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="notif-dot" style="background:rgba(239,68,68,0.1)">
+        <i class="fa-solid fa-boxes-stacked" style="color:var(--danger)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg"><strong>Fonte 450W Corsair</strong> com estoque zerado</div>
+        <div class="notif-time">Ontem, 16:42</div>
+      </div>
+    </div>
+
+    <div class="notif-item unread">
+      <div class="notif-dot" style="background:rgba(16,185,129,0.1)">
+        <i class="fa-solid fa-check-circle" style="color:var(--success)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg">OS-2025-00023 <strong>finalizada</strong> por Carlos Henrique</div>
+        <div class="notif-time">Ontem, 14:10</div>
+      </div>
+    </div>
+
+    <div class="notif-item">
+      <div class="notif-dot" style="background:rgba(0,102,255,0.1)">
+        <i class="fa-solid fa-file-contract" style="color:var(--primary)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg">Contrato CT-2025-00008 <strong>vence em 7 dias</strong></div>
+        <div class="notif-time">Há 2 dias</div>
+      </div>
+    </div>
+
+    <div class="notif-item">
+      <div class="notif-dot" style="background:rgba(245,158,11,0.1)">
+        <i class="fa-solid fa-money-bill-wave" style="color:var(--warning)"></i>
+      </div>
+      <div class="notif-content">
+        <div class="notif-msg">Conta a pagar <strong>R$ 1.200,00</strong> vence amanhã</div>
+        <div class="notif-time">Há 2 dias</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     THEME PANEL
+═══════════════════════════════════════════ -->
+<div class="theme-panel" id="themePanel">
+  <div class="theme-panel-header">
+    <div class="theme-panel-title">🎨 Personalizar Tema</div>
+    <button class="theme-close" onclick="toggleThemePanel()"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <div class="theme-section-label">Cor Principal</div>
+  <div class="theme-colors">
+    <div class="theme-swatch active" style="background:#0066FF"
+         onclick="setTheme('', this)" title="Azul DiTech"></div>
+    <div class="theme-swatch" style="background:#059669"
+         onclick="setTheme('theme-emerald', this)" title="Esmeralda"></div>
+    <div class="theme-swatch" style="background:#7C3AED"
+         onclick="setTheme('theme-violet', this)" title="Violeta"></div>
+    <div class="theme-swatch" style="background:#DC2626"
+         onclick="setTheme('theme-ruby', this)" title="Rubi"></div>
+    <div class="theme-swatch" style="background:#D97706"
+         onclick="setTheme('theme-amber', this)" title="Âmbar"></div>
+  </div>
+
+  <div class="theme-section-label">Modo</div>
+  <div style="padding: 0 20px 16px; display:flex; gap:8px;">
+    <button id="btnLight" onclick="setMode('light')"
+      style="flex:1; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--body-bg);
+             font-family:'Sora',sans-serif; font-size:12px; font-weight:600; cursor:pointer;
+             color:var(--text-main); transition:all 0.25s;">
+      ☀️ Claro
+    </button>
+    <button id="btnDark" onclick="setMode('dark')"
+      style="flex:1; padding:9px; border-radius:8px; border:1px solid var(--border); background:var(--body-bg);
+             font-family:'Sora',sans-serif; font-size:12px; font-weight:600; cursor:pointer;
+             color:var(--text-main); transition:all 0.25s;">
+      🌙 Escuro
+    </button>
+  </div>
+
+  <div style="padding:14px 20px; border-top:1px solid var(--border); font-size:11px; color:var(--text-muted)">
+    Suas preferências são salvas automaticamente.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ── Data de hoje ── */
+const hoje = new Date();
+document.getElementById('hoje').textContent = hoje.toLocaleDateString('pt-BR', {
+  weekday: 'long', day: '2-digit', month: 'long', year: 'numeric'
+});
+
+/* ── Sidebar toggle ── */
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  s.classList.toggle('collapsed');
+  document.body.classList.toggle('sidebar-collapsed');
+  // Ajusta topbar e main
+  const topbar = document.getElementById('topbar');
+  const main   = document.getElementById('mainContent');
+  if (s.classList.contains('collapsed')) {
+    topbar.style.left = '64px';
+    main.style.marginLeft = '64px';
+  } else {
+    topbar.style.left = 'var(--sidebar-width)';
+    main.style.marginLeft = 'var(--sidebar-width)';
+  }
+}
+
+/* ── Nav items ── */
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+/* ── Panels ── */
+let notifOpen = false;
+let themeOpen = false;
+
+function toggleNotifPanel() {
+  notifOpen = !notifOpen;
+  themeOpen = false;
+  document.getElementById('notifPanel').classList.toggle('open', notifOpen);
+  document.getElementById('themePanel').classList.remove('open');
+  document.getElementById('overlay').classList.toggle('show', notifOpen);
+}
+
+function toggleThemePanel() {
+  themeOpen = !themeOpen;
+  notifOpen = false;
+  document.getElementById('themePanel').classList.toggle('open', themeOpen);
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('overlay').classList.toggle('show', themeOpen);
+}
+
+function closeAllPanels() {
+  notifOpen = false;
+  themeOpen = false;
+  document.getElementById('notifPanel').classList.remove('open');
+  document.getElementById('themePanel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+/* ── Tema de cores ── */
+const themes = ['', 'theme-emerald', 'theme-violet', 'theme-ruby', 'theme-amber', 'theme-slate'];
+
+function setTheme(cls, el) {
+  document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  themes.forEach(t => { if (t) document.body.classList.remove(t); });
+  if (cls) document.body.classList.add(cls);
+  localStorage.setItem('ditech-theme', cls);
+}
+
+/* ── Modo claro/escuro ── */
+let darkMode = false;
+
+function setMode(mode) {
+  darkMode = (mode === 'dark');
+  if (darkMode) {
+    document.documentElement.style.setProperty('--body-bg',  '#0E1421');
+    document.documentElement.style.setProperty('--card-bg',  '#151E2E');
+    document.documentElement.style.setProperty('--text-main','#E8EEF8');
+    document.documentElement.style.setProperty('--text-muted','#7A8BAD');
+    document.documentElement.style.setProperty('--border',   '#1E2D45');
+  } else {
+    document.documentElement.style.setProperty('--body-bg',  '#F0F4FF');
+    document.documentElement.style.setProperty('--card-bg',  '#FFFFFF');
+    document.documentElement.style.setProperty('--text-main','#0D1B3E');
+    document.documentElement.style.setProperty('--text-muted','#6B7A99');
+    document.documentElement.style.setProperty('--border',   '#E2E8F8');
+  }
+  localStorage.setItem('ditech-mode', mode);
+}
+
+/* ── Carregar preferências salvas ── */
+const savedTheme = localStorage.getItem('ditech-theme') || '';
+const savedMode  = localStorage.getItem('ditech-mode')  || 'light';
+if (savedTheme) {
+  document.body.classList.add(savedTheme);
+  document.querySelectorAll('.theme-swatch').forEach(s => {
+    if (s.getAttribute('onclick').includes(savedTheme)) s.classList.add('active');
+    else s.classList.remove('active');
+  });
+}
+if (savedMode === 'dark') setMode('dark');
+
+/* ── Gráfico de barras (puro CSS/JS, sem biblioteca) ── */
+const dadosReceitas  = [9200, 10800, 11200, 10500, 12000, 13400, 14200, 15600, 16800, 17200, 16500, 18420];
+const dadosDespesas  = [4100, 4800,  5200,  4900,  5800,  6200,  6800,  7200,  8100,  8600,  8200,  9870];
+const maxVal = Math.max(...dadosReceitas, ...dadosDespesas);
+
+function buildChart() {
+  const container = document.getElementById('chartBars');
+  container.innerHTML = '';
+  const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  dadosReceitas.forEach((rec, i) => {
+    const desp   = dadosDespesas[i];
+    const hRec   = (rec  / maxVal) * 140;
+    const hDesp  = (desp / maxVal) * 140;
+    const group  = document.createElement('div');
+    group.className = 'chart-bar-group';
+    group.innerHTML = `
+      <div style="display:flex;gap:2px;align-items:flex-end;height:140px;">
+        <div class="chart-bar receitas" style="height:${hRec}px;flex:1"
+             title="Receita ${meses[i]}: R$ ${rec.toLocaleString('pt-BR')}"></div>
+        <div class="chart-bar despesas" style="height:${hDesp}px;flex:1"
+             title="Despesa ${meses[i]}: R$ ${desp.toLocaleString('pt-BR')}"></div>
+      </div>
+      <span class="chart-bar-label">${meses[i]}</span>
+    `;
+    container.appendChild(group);
+  });
+}
+
+buildChart();
+
+// Reconstruir gráfico ao trocar tema (as cores mudam)
+document.querySelectorAll('.theme-swatch').forEach(s => {
+  s.addEventListener('click', () => setTimeout(buildChart, 50));
+});
+</script>
+</body>
+</html>

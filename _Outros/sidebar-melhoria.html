@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Lateral - Proposta de Melhoria</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sidebar-w: 240px;
+    --sidebar-w-collapsed: 62px;
+    --bg: #0f0d1a;
+    --surface: #1a1726;
+    --surface2: #221e31;
+    --border: rgba(255,255,255,.07);
+    --primary: #7c3aed;
+    --primary-soft: rgba(124,58,237,.15);
+    --primary-glow: rgba(124,58,237,.35);
+    --text: #e2dff0;
+    --text-muted: #6b6880;
+    --text-sub: #9d99b0;
+    --success: #10b981;
+    --danger: #ef4444;
+    --transition: .22s cubic-bezier(.4,0,.2,1);
+    --body-bg: #f0eef8;
+    --card: #fff;
+    --card-border: #e4e1f0;
+    --page-text: #1e1b2e;
+    --page-muted: #7c7897;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--body-bg);
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  aside {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    transition: width var(--transition);
+    position: relative;
+    z-index: 100;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 4px 0 24px rgba(0,0,0,.35);
+  }
+  aside.collapsed { width: var(--sidebar-w-collapsed); }
+
+  /* Logo */
+  .sidebar-logo {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--primary);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 14px var(--primary-glow);
+  }
+  .logo-text {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden;
+    transition: opacity var(--transition), width var(--transition);
+  }
+  aside.collapsed .logo-text { opacity: 0; width: 0; }
+
+  /* Toggle button */
+  .sidebar-toggle {
+    position: absolute;
+    top: 14px; right: -12px;
+    width: 24px; height: 24px;
+    background: var(--primary);
+    border-radius: 50%;
+    border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 9px;
+    box-shadow: 0 2px 8px var(--primary-glow);
+    transition: transform var(--transition), background .2s;
+    z-index: 10;
+  }
+  .sidebar-toggle:hover { background: #6d28d9; }
+  aside.collapsed .sidebar-toggle { transform: rotate(180deg); }
+
+  /* Nav scroll area */
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface2) transparent;
+  }
+  .sidebar-nav::-webkit-scrollbar { width: 3px; }
+  .sidebar-nav::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 2px; }
+
+  /* Section label */
+  .nav-section-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 14px 20px 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: opacity var(--transition);
+  }
+  aside.collapsed .nav-section-label { opacity: 0; }
+
+  /* Nav item */
+  .nav-item {
+    position: relative;
+    display: block;
+    margin: 1px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .18s;
+  }
+  .nav-item-inner {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    min-height: 38px;
+  }
+  .nav-item:hover .nav-item-inner { background: var(--surface); }
+  .nav-item.active .nav-item-inner {
+    background: var(--primary-soft);
+  }
+  .nav-item.active .nav-icon { color: var(--primary) !important; }
+  .nav-item.active .nav-label { color: var(--text) !important; }
+
+  .nav-icon {
+    width: 20px; height: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: color .18s;
+  }
+  .nav-item:hover .nav-icon { color: var(--text-sub); }
+
+  .nav-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-sub);
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity var(--transition), color .18s;
+  }
+  aside.collapsed .nav-label { opacity: 0; pointer-events: none; }
+  .nav-item:hover .nav-label { color: var(--text); }
+
+  /* Badge */
+  .nav-badge {
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--primary);
+    color: #fff;
+    padding: 1px 6px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    transition: opacity var(--transition);
+  }
+  aside.collapsed .nav-badge { opacity: 0; }
+
+  /* Chevron para grupos */
+  .nav-chevron {
+    font-size: 9px;
+    color: var(--text-muted);
+    transition: transform .22s, opacity var(--transition);
+    flex-shrink: 0;
+  }
+  aside.collapsed .nav-chevron { opacity: 0; }
+  .nav-item.open .nav-chevron { transform: rotate(90deg); }
+
+  /* Submenu */
+  .nav-submenu {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height .3s cubic-bezier(.4,0,.2,1);
+  }
+  .nav-item.open .nav-submenu { max-height: 600px; }
+  aside.collapsed .nav-submenu { max-height: 0 !important; }
+
+  .nav-sub-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px 7px 43px;
+    margin: 1px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background .15s;
+    font-size: 12px;
+    color: var(--text-muted);
+    position: relative;
+  }
+  .nav-sub-item::before {
+    content: '';
+    position: absolute;
+    left: 27px;
+    top: 50%; transform: translateY(-50%);
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition: background .15s;
+  }
+  .nav-sub-item:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+  .nav-sub-item:hover::before { background: var(--primary); }
+  .nav-sub-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .nav-sub-item.active::before { background: var(--primary); }
+
+  /* Tooltip (collapsed) */
+  .nav-item[data-tip] {
+    position: relative;
+  }
+  aside.collapsed .nav-item[data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%; transform: translateY(-50%);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    pointer-events: none;
+    z-index: 999;
+    box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  }
+
+  /* Divider */
+  .nav-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 8px 16px;
+  }
+
+  /* Footer (avatar) */
+  .sidebar-footer {
+    padding: 12px 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .avatar {
+    width: 36px; height: 36px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 0 10px var(--primary-glow);
+  }
+  .avatar-info { overflow: hidden; }
+  .avatar-name { font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .avatar-role { font-size: 10.5px; color: var(--text-muted); white-space: nowrap; }
+  aside.collapsed .avatar-info { display: none; }
+
+  /* ── MAIN CONTENT ── */
+  main {
+    flex: 1;
+    padding: 28px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Annotation cards */
+  .annotation {
+    background: var(--card);
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+    padding: 20px 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .annotation h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--page-text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .annotation h2 i { color: var(--primary); font-size: 14px; }
+  .annotation p {
+    font-size: 13px;
+    color: var(--page-muted);
+    line-height: 1.6;
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .tip-card {
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--card-border);
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  }
+  .tip-card .tip-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .tip-card h3 { font-size: 13px; font-weight: 700; color: var(--page-text); margin-bottom: 5px; }
+  .tip-card p { font-size: 12px; color: var(--page-muted); line-height: 1.5; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin: 2px;
+  }
+  .pill-purple { background: rgba(124,58,237,.12); color: #7c3aed; }
+  .pill-green  { background: rgba(16,185,129,.12); color: var(--success); }
+  .pill-gray   { background: rgba(0,0,0,.06); color: #666; }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <button class="sidebar-toggle" id="toggleBtn" title="Recolher menu">
+    <i class="fa-solid fa-chevron-left"></i>
+  </button>
+
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fa-solid fa-desktop"></i></div>
+    <div class="logo-text">MeuSistema</div>
+  </div>
+
+  <nav class="sidebar-nav">
+
+    <!-- PRINCIPAL -->
+    <div class="nav-section-label">Principal</div>
+
+    <div class="nav-item active" data-tip="Dashboard">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-gauge-high"></i></div>
+        <span class="nav-label">Dashboard</span>
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <!-- OPERACIONAL -->
+    <div class="nav-section-label">Operacional</div>
+
+    <div class="nav-item" data-tip="Ordens de Serviço">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+        <span class="nav-label">Ordens de Serviço</span>
+        <span class="nav-badge">3</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Clientes">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-users"></i></div>
+        <span class="nav-label">Clientes</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Produtos">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-box"></i></div>
+        <span class="nav-label">Produtos</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Serviços">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-list-check"></i></div>
+        <span class="nav-label">Serviços</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Contratos">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-file-contract"></i></div>
+        <span class="nav-label">Contratos</span>
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <!-- FINANCEIRO -->
+    <div class="nav-section-label">Financeiro</div>
+
+    <div class="nav-item" data-tip="Contas a Receber">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-arrow-down-to-bracket"></i></div>
+        <span class="nav-label">Contas a Receber</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Contas a Pagar">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-arrow-up-from-bracket"></i></div>
+        <span class="nav-label">Contas a Pagar</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Fluxo de Caixa">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <span class="nav-label">Fluxo de Caixa</span>
+      </div>
+    </div>
+
+    <div class="nav-divider"></div>
+
+    <!-- ✅ CADASTROS — item agrupado com submenu -->
+    <div class="nav-section-label">Configurações</div>
+
+    <div class="nav-item" id="navCadastros" data-tip="Cadastros Auxiliares">
+      <div class="nav-item-inner" onclick="toggleGroup('navCadastros')">
+        <div class="nav-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <span class="nav-label">Cadastros Auxiliares</span>
+        <i class="fa-solid fa-chevron-right nav-chevron"></i>
+      </div>
+      <div class="nav-submenu">
+        <!-- OS -->
+        <div style="padding:6px 12px 2px 43px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted)">Ordem de Serviço</div>
+        <div class="nav-sub-item active">Categorias de Serviço</div>
+        <div class="nav-sub-item">Tipos de Serviço</div>
+        <div class="nav-sub-item">Garantias</div>
+        <!-- Produtos -->
+        <div style="padding:6px 12px 2px 43px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted)">Produtos</div>
+        <div class="nav-sub-item">Unidades de Medida</div>
+        <div class="nav-sub-item">Marcas</div>
+        <!-- Financeiro -->
+        <div style="padding:6px 12px 2px 43px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted)">Financeiro</div>
+        <div class="nav-sub-item">Formas de Pagamento</div>
+        <div class="nav-sub-item">Origem (Receber)</div>
+        <div class="nav-sub-item">Categorias (Pagar)</div>
+        <div class="nav-sub-item">Contas Bancárias</div>
+        <!-- Outros -->
+        <div style="padding:6px 12px 2px 43px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted)">Outros</div>
+        <div class="nav-sub-item">Tipo de Contrato</div>
+        <div class="nav-sub-item">Perfis de Acesso</div>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Configurações">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-gear"></i></div>
+        <span class="nav-label">Configurações</span>
+      </div>
+    </div>
+
+    <div class="nav-item" data-tip="Usuários">
+      <div class="nav-item-inner">
+        <div class="nav-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <span class="nav-label">Usuários</span>
+      </div>
+    </div>
+
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="avatar">DT</div>
+    <div class="avatar-info">
+      <div class="avatar-name">Diego T.</div>
+      <div class="avatar-role">Administrador</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main>
+  <div class="annotation">
+    <h2><i class="fa-solid fa-lightbulb"></i> Estratégia: Agrupar cadastros auxiliares</h2>
+    <p>
+      Em vez de cada cadastro virar um item direto no menu (o que tornaria a lista interminável), todos os
+      cadastros de suporte ficam dentro de um único item <strong>"Cadastros Auxiliares"</strong> com submenu expansível,
+      dividido por contexto. O menu retrátil continua limpo e escalável para qualquer quantidade de cadastros futuros.
+    </p>
+  </div>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon"><i class="fa-solid fa-layer-group"></i></div>
+      <h3>1 item → N cadastros</h3>
+      <p>Um único "Cadastros Auxiliares" no menu agrupa tudo. Internamente, subdivida por contexto com mini-labels.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><i class="fa-solid fa-compress"></i></div>
+      <h3>Menu recolhido = ícone + tooltip</h3>
+      <p>Quando recolhido, o ícone do grupo aparece normalmente. Hover mostra tooltip com o nome do grupo.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><i class="fa-solid fa-tags"></i></div>
+      <h3>Seções com label</h3>
+      <p>Agrupe itens principais por contexto com labels: <em>Principal, Operacional, Financeiro, Configurações</em>.</p>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon"><i class="fa-solid fa-infinity"></i></div>
+      <h3>Escalável infinitamente</h3>
+      <p>Novos cadastros? Basta adicionar um <code>nav-sub-item</code> dentro do grupo correto — zero impacto no menu principal.</p>
+    </div>
+  </div>
+
+  <div class="annotation">
+    <h2><i class="fa-solid fa-sitemap"></i> Agrupamento sugerido para seus cadastros</h2>
+    <p style="margin-bottom:12px">Distribua os cadastros dentro do submenu por contexto:</p>
+    <div>
+      <span class="pill pill-purple"><i class="fa-solid fa-screwdriver-wrench"></i> OS: Categorias · Tipos · Garantias</span>
+      <span class="pill pill-purple"><i class="fa-solid fa-box"></i> Produtos: Unidades · Marcas</span>
+      <span class="pill pill-green"><i class="fa-solid fa-coins"></i> Financeiro: Formas Pgto · Origem · Cat.Pagar · Contas Bancárias</span>
+      <span class="pill pill-gray"><i class="fa-solid fa-file-contract"></i> Outros: Tipo Contrato · Perfis de Acesso</span>
+    </div>
+  </div>
+</main>
+
+<script>
+const sidebar = document.getElementById('sidebar');
+const toggleBtn = document.getElementById('toggleBtn');
+
+toggleBtn.addEventListener('click', () => {
+  sidebar.classList.toggle('collapsed');
+  // Fechar submenus ao recolher
+  if (sidebar.classList.contains('collapsed')) {
+    document.querySelectorAll('.nav-item.open').forEach(el => el.classList.remove('open'));
+  }
+});
+
+function toggleGroup(id) {
+  const item = document.getElementById(id);
+  // Não abre se menu recolhido
+  if (sidebar.classList.contains('collapsed')) {
+    sidebar.classList.remove('collapsed');
+    setTimeout(() => item.classList.add('open'), 50);
+    return;
+  }
+  item.classList.toggle('open');
+}
+
+// Abrir cadastros por padrão para demonstração
+document.getElementById('navCadastros').classList.add('open');
+
+// Click nos subitens
+document.querySelectorAll('.nav-sub-item').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-sub-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+
+// Click nos itens normais
+document.querySelectorAll('.nav-item').forEach(el => {
+  if (el.querySelector('.nav-chevron')) return; // skip groups
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    el.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

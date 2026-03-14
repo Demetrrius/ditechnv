@@ -1,0 +1,132 @@
+/* ================================================================
+   sidebar-light.css — DiTech
+   Estilos condicionais por modo: .mode-light e .mode-dark
+   IMPORTANTE: todas as regras são escopadas pela classe do body
+================================================================ */
+
+/* ── RGB por tema para glow responsivo ── */
+:root          { --primary-rgb: 0,102,255;  }
+.theme-emerald { --primary-rgb: 5,150,105;  }
+.theme-violet  { --primary-rgb: 124,58,237; }
+.theme-ruby    { --primary-rgb: 220,38,38;  }
+.theme-amber   { --primary-rgb: 217,119,6;  }
+
+/* ================================================================
+   MODO CLARO — sidebar cinza claro
+================================================================ */
+body.mode-light .sidebar {
+    background: #F4F6FB !important;
+    border-right: 1px solid #DDE3F0 !important;
+    box-shadow: 4px 0 24px rgba(0, 40, 120, 0.08) !important;
+}
+body.mode-light .sidebar-head      { border-bottom: 1px solid #DDE3F0 !important; background: #F4F6FB !important; }
+body.mode-light .brand-name        { color: #0D1B3E !important; }
+body.mode-light .brand-name span   { color: var(--primary) !important; }
+body.mode-light .brand-tag         { color: #6B7A99 !important; opacity: 0.75 !important; }
+body.mode-light .sidebar-toggle    { background: var(--primary) !important; border-color: #F4F6FB !important; box-shadow: 0 2px 8px rgba(0,40,120,0.22) !important; }
+body.mode-light .sbi-sep           { background: #DDE3F0 !important; }
+body.mode-light .sbi               { color: #3D4E6B !important; }
+body.mode-light .sbi:hover         { background: rgba(var(--primary-rgb), 0.09) !important; color: #0D1B3E !important; }
+body.mode-light .sbi.active        { background: rgba(var(--primary-rgb), 0.12) !important; color: var(--primary) !important; font-weight: 600 !important; }
+body.mode-light .sbi.active::before { background: var(--primary) !important; }
+body.mode-light .sbi-icon          { color: #8496B8 !important; }
+body.mode-light .sbi:hover .sbi-icon,
+body.mode-light .sbi.active .sbi-icon { color: var(--primary) !important; }
+body.mode-light .sbi-chevron       { color: #8496B8 !important; opacity: 0.7 !important; }
+body.mode-light .sbi-child         { color: rgba(61,78,107,0.65) !important; }
+body.mode-light .sbi-child:hover   { background: rgba(var(--primary-rgb), 0.07) !important; color: #0D1B3E !important; }
+body.mode-light .sbi-child.active  { background: rgba(var(--primary-rgb), 0.12) !important; color: var(--primary) !important; font-weight: 600 !important; }
+body.mode-light .sbi-child.active::before { background: var(--primary) !important; opacity: 1 !important; }
+body.mode-light .sidebar-bottom    { border-top: 1px solid #DDE3F0 !important; background: #F4F6FB !important; overflow: visible !important; }
+body.mode-light .sb-flyout         { background: #F4F6FB !important; border-right: 1px solid #DDE3F0 !important; box-shadow: 6px 0 28px rgba(0,40,120,0.14) !important; }
+body.mode-light .fly-title         { color: rgba(61,78,107,0.5) !important; border-bottom-color: #DDE3F0 !important; }
+body.mode-light .fly-link          { color: rgba(61,78,107,0.7) !important; }
+body.mode-light .fly-link:hover    { background: rgba(var(--primary-rgb), 0.09) !important; color: #0D1B3E !important; }
+body.mode-light .fly-link.active   { background: rgba(var(--primary-rgb), 0.12) !important; color: var(--primary) !important; font-weight: 600 !important; }
+body.mode-light .sidebar-nav::-webkit-scrollbar-thumb { background: #C8D0E4 !important; }
+body.mode-light .user-name         { color: #0D1B3E !important; }
+body.mode-light .user-role         { color: #6B7A99 !important; opacity: 0.85 !important; }
+body.mode-light .sidebar-logo-wrap { overflow: visible !important; }
+body.mode-light .sidebar-svg {
+    border-radius: 10px !important;
+    box-shadow:
+        0 0 0 2px  rgba(var(--primary-rgb), 0.20),
+        0 0 16px   rgba(var(--primary-rgb), 0.40),
+        0 4px 14px rgba(0,0,0,0.18),
+        0 1px 3px  rgba(0,0,0,0.12) !important;
+}
+body.mode-light .sidebar-logo-wrap:hover .sidebar-svg {
+    box-shadow:
+        0 0 0 3px  rgba(var(--primary-rgb), 0.35),
+        0 0 24px   rgba(var(--primary-rgb), 0.58),
+        0 6px 20px rgba(0,0,0,0.22),
+        0 2px 6px  rgba(0,0,0,0.14) !important;
+    transform: scale(1.06);
+}
+body.mode-light .user-card         { overflow: visible !important; }
+body.mode-light .user-avatar {
+    width: 36px !important;
+    height: 36px !important;
+    background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+    box-shadow:
+        0 0 0 2px  rgba(var(--primary-rgb), 0.22),
+        0 0 14px   rgba(var(--primary-rgb), 0.42),
+        0 3px 12px rgba(0,0,0,0.18),
+        0 1px 4px  rgba(0,0,0,0.12) !important;
+}
+body.mode-light .user-card:hover .user-avatar {
+    box-shadow:
+        0 0 0 3px  rgba(var(--primary-rgb), 0.38),
+        0 0 22px   rgba(var(--primary-rgb), 0.60),
+        0 5px 18px rgba(0,0,0,0.22),
+        0 2px 6px  rgba(0,0,0,0.14) !important;
+    transform: scale(1.09);
+}
+
+/* ================================================================
+   MODO ESCURO — sidebar escura
+================================================================ */
+body.mode-dark .sidebar {
+    background: #0A0F1E !important;
+    border-right: 1px solid rgba(0,102,255,0.15) !important;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.35) !important;
+}
+body.mode-dark .sidebar-head       { border-bottom: 1px solid rgba(0,102,255,0.15) !important; background: #0A0F1E !important; }
+body.mode-dark .brand-name         { color: #ffffff !important; }
+body.mode-dark .brand-name span    { color: var(--accent) !important; }
+body.mode-dark .brand-tag          { color: rgba(255,255,255,0.4) !important; opacity: 1 !important; }
+body.mode-dark .sidebar-toggle     { background: var(--primary) !important; border-color: #0A0F1E !important; }
+body.mode-dark .sbi-sep            { background: rgba(0,102,255,0.15) !important; }
+body.mode-dark .sbi                { color: rgba(255,255,255,0.55) !important; }
+body.mode-dark .sbi:hover          { background: rgba(255,255,255,0.06) !important; color: rgba(255,255,255,0.9) !important; }
+body.mode-dark .sbi.active         { background: rgba(0,102,255,0.2) !important; color: var(--primary) !important; }
+body.mode-dark .sbi.active::before { background: var(--primary) !important; }
+body.mode-dark .sbi-icon           { color: rgba(255,255,255,0.4) !important; }
+body.mode-dark .sbi:hover .sbi-icon,
+body.mode-dark .sbi.active .sbi-icon { color: var(--accent) !important; }
+body.mode-dark .sbi-chevron        { color: rgba(255,255,255,0.3) !important; opacity: 1 !important; }
+body.mode-dark .sbi-child          { color: rgba(255,255,255,0.45) !important; }
+body.mode-dark .sbi-child:hover    { background: rgba(255,255,255,0.06) !important; color: rgba(255,255,255,0.9) !important; }
+body.mode-dark .sbi-child.active   { color: var(--primary) !important; background: rgba(0,102,255,0.2) !important; }
+body.mode-dark .sidebar-bottom     { border-top: 1px solid rgba(0,102,255,0.15) !important; background: #0A0F1E !important; }
+body.mode-dark .sb-flyout          { background: #0A0F1E !important; border-right: 1px solid rgba(255,255,255,0.07) !important; box-shadow: 6px 0 30px rgba(0,0,0,0.4) !important; }
+body.mode-dark .fly-title          { color: rgba(255,255,255,0.35) !important; border-bottom-color: rgba(255,255,255,0.06) !important; }
+body.mode-dark .fly-link           { color: rgba(255,255,255,0.5) !important; }
+body.mode-dark .fly-link:hover     { background: rgba(255,255,255,0.06) !important; color: rgba(255,255,255,0.9) !important; }
+body.mode-dark .fly-link.active    { background: rgba(0,102,255,0.2) !important; color: var(--primary) !important; }
+body.mode-dark .user-name          { color: rgba(255,255,255,0.85) !important; }
+body.mode-dark .user-role          { color: rgba(255,255,255,0.35) !important; opacity: 1 !important; }
+body.mode-dark .user-avatar {
+    background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
+    box-shadow:
+        0 0 0 2px  rgba(var(--primary-rgb), 0.25),
+        0 0 16px   rgba(var(--primary-rgb), 0.45),
+        0 3px 12px rgba(0,0,0,0.3) !important;
+}
+body.mode-dark .user-card:hover .user-avatar {
+    box-shadow:
+        0 0 0 3px  rgba(var(--primary-rgb), 0.40),
+        0 0 24px   rgba(var(--primary-rgb), 0.65),
+        0 5px 18px rgba(0,0,0,0.40) !important;
+    transform: scale(1.09);
+}

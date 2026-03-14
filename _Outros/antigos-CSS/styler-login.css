@@ -1,0 +1,503 @@
+
+/* =========================================================
+
+INICIO DAS CONGIGURAÇÕES DO CSS DO LOGIN
+
+
+===========================================================*/
+
+
+/* ── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Sora', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Fundo degradê roxo/azul exato da referência */
+    background: linear-gradient(135deg, #6B4FBB 0%, #5B6FD4 40%, #7B8FE8 100%);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Círculos decorativos de fundo */
+body::before,
+body::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+body::before {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #ffffff, transparent);
+    top: -150px;
+    left: -150px;
+}
+
+body::after {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, #ffffff, transparent);
+    bottom: -120px;
+    right: -100px;
+}
+
+/* ── Card principal ─────────────────────────────────────────── */
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    background: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25),
+                0 8px 20px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 1;
+    animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+/* ── Header do card (degradê azul/roxo) ─────────────────────── */
+.card-header {
+    background: linear-gradient(135deg, #5B6FD4 0%, #7B5FCC 100%);
+    padding: 36px 32px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-header::before {
+    content: '';
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+    top: -60px;
+    right: -60px;
+}
+
+.card-header::after {
+    content: '';
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    bottom: -40px;
+    left: -40px;
+}
+
+/* Ícone do monitor/logo */
+.logo-icon {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 16px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    backdrop-filter: blur(10px);
+}
+
+.logo-icon svg {
+    width: 34px;
+    height: 34px;
+}
+
+.card-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 1;
+}
+
+.card-subtitle {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 400;
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Corpo do card ──────────────────────────────────────────── */
+.card-body {
+    padding: 32px;
+}
+
+/* ── Alerta de erro ─────────────────────────────────────────── */
+.alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.alert-danger {
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+}
+
+.alert-warning {
+    background: #FFFBEB;
+    color: #D97706;
+    border: 1px solid #FDE68A;
+}
+
+.alert-success {
+    background: #F0FDF4;
+    color: #16A34A;
+    border: 1px solid #BBF7D0;
+}
+
+.alert i { font-size: 15px; margin-top: 1px; flex-shrink: 0; }
+
+/* ── Campos de formulário ───────────────────────────────────── */
+.field {
+    margin-bottom: 16px;
+    position: relative;
+}
+
+.field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B7A99;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: 14px;
+    color: #9BA8C0;
+    font-size: 14px;
+    pointer-events: none;
+    transition: color 0.2s;
+}
+
+.form-input {
+    width: 100%;
+    padding: 13px 14px 13px 40px;
+    background: #F3F6FF;
+    border: 1.5px solid #E2E8F8;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    color: #0D1B3E;
+    outline: none;
+    transition: all 0.25s;
+}
+
+.form-input::placeholder { color: #9BA8C0; }
+
+.form-input:focus {
+    background: #ffffff;
+    border-color: #5B6FD4;
+    box-shadow: 0 0 0 3px rgba(91, 111, 212, 0.12);
+}
+
+.form-input:focus + .input-icon,
+.input-wrap:focus-within .input-icon {
+    color: #5B6FD4;
+}
+
+/* Ícone olho — mostrar/ocultar senha */
+.toggle-senha {
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9BA8C0;
+    font-size: 14px;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.toggle-senha:hover { color: #5B6FD4; }
+
+/* ── Lembrar-me + Esqueceu ──────────────────────────────────── */
+.row-remember {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.checkbox-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.checkbox-wrap input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #5B6FD4;
+    cursor: pointer;
+}
+
+.checkbox-label {
+    font-size: 13px;
+    color: #6B7A99;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+}
+
+.link-forgot {
+    font-size: 13px;
+    font-weight: 600;
+    color: #5B6FD4;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.link-forgot:hover { color: #3B4FB4; text-decoration: underline; }
+
+/* ── Botão Entrar ───────────────────────────────────────────── */
+.btn-login {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #5B6FD4, #7B5FCC);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 16px rgba(91, 111, 212, 0.4);
+}
+
+.btn-login:hover {
+    background: linear-gradient(135deg, #4A5EC3, #6A4EBB);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(91, 111, 212, 0.5);
+}
+
+.btn-login:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 10px rgba(91, 111, 212, 0.3);
+}
+
+.btn-login:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Spinner de carregamento */
+.spinner {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Rodapé do card ─────────────────────────────────────────── */
+.card-footer {
+    text-align: center;
+    padding: 16px 32px 24px;
+    border-top: 1px solid #F0F4FF;
+}
+
+.footer-text {
+    font-size: 12px;
+    color: #9BA8C0;
+}
+
+/* ── Indicador de Caps Lock ─────────────────────────────────── */
+.caps-warning {
+    display: none;
+    font-size: 11px;
+    color: #D97706;
+    margin-top: 5px;
+    align-items: center;
+    gap: 4px;
+}
+
+.caps-warning.show { display: flex; }
+
+/* ── Barra de força da senha (visual) ───────────────────────── */
+/* (não obrigatória no login, mas útil no futuro) */
+
+/* ── Responsivo ─────────────────────────────────────────────── */
+@media (max-width: 440px) {
+    .card-header { padding: 28px 24px 24px; }
+    .card-body   { padding: 24px; }
+    .card-footer { padding: 14px 24px 20px; }
+}
+/* FIM DAS CONGIGURAÇÕES DO CSS DO LOGIN*/
+
+
+/* 1. Campos que DEVEM ser minúsculos (Visual) */
+input[type="email"], 
+input[type="password"],
+input[name*="email" i],
+input[name*="senha" i],
+input[name*="login" i],
+input[name*="usuario" i],
+input[name*="restaurar" i] {
+    text-transform: lowercase !important;
+}
+
+/* 2. Campos que DEVEM ser maiúsculos (Visual) */
+/* Aplicamos aos demais campos de texto, exceto os citados acima */
+input[type="text"]:not([name*="email" i]):not([name*="senha" i]):not([name*="login" i]):not([name*="usuario" i]),
+textarea,
+#buscaGlobal {
+    text-transform: uppercase;
+}
+
+/* Garante que o restante dos inputs de texto fiquem em maiúsculas por padrão */
+input[type="text"]:not([name*="email" i]):not([name*="senha" i]):not([name*="restaurar" i]),
+textarea,
+#buscaGlobal {
+    text-transform: uppercase;
+}
+
+/* ── Modal de Confirmação Crítica Global───────────────────────── */
+
+/* ──────────────────────────────────────────────────────────────── */
+
+.modal-critica-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+}
+
+.modal-critica-card {
+    background: var(--card-bg);
+    border: 2px solid var(--danger);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    overflow: hidden;
+    animation: modalShow 0.3s ease-out;
+}
+
+@keyframes modalShow {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-critica-header {
+    background: rgba(239,68,68,0.1);
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid rgba(239,68,68,0.2);
+}
+
+.modal-critica-header i {
+    font-size: 40px;
+    color: var(--danger);
+    margin-bottom: 10px;
+}
+
+.modal-critica-header h3 {
+    margin: 0;
+    color: var(--danger);
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.modal-critica-body {
+    padding: 25px;
+    text-align: center;
+    color: var(--text-main);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.modal-critica-footer {
+    padding: 20px;
+    display: flex;
+    gap: 12px;
+    background: var(--body-bg);
+}
+
+.modal-critica-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-cancelar {
+    background: var(--border);
+    color: var(--text-muted);
+}
+
+.btn-cancelar:hover { background: #e2e8f0; }
+
+.btn-confirmar-perigo {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-confirmar-perigo:hover { opacity: 0.9; transform: translateY(-1px); }

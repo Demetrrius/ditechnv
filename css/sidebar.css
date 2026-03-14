@@ -1,0 +1,504 @@
+/* ============================================================
+   DiTech — Sidebar v4: Expansível (260px) + Colapsado (64px) + Flyout
+   ============================================================ */
+
+/* ── Variáveis ── */
+:root {
+    --sidebar-width   : 260px;
+    --sidebar-col-w   : 64px;
+    --sidebar-bg      : #0A0F1E;
+    --sidebar-border  : rgba(0, 102, 255, 0.15);
+    --sidebar-hover   : rgba(255, 255, 255, 0.06);
+    --sidebar-active  : rgba(124, 58, 237, 0.18);
+    --topbar-h        : 64px;
+}
+
+/* ============================================================
+   SIDEBAR — Container principal
+   ============================================================ */
+.sidebar {
+    position       : fixed;
+    top            : 0;
+    left           : 0;
+    height         : 100vh;
+    width          : var(--sidebar-width);
+    background     : var(--sidebar-bg);
+    border-right   : 1px solid var(--sidebar-border);
+    box-shadow     : 4px 0 24px rgba(0, 0, 0, 0.35);
+    display        : flex;
+    flex-direction : column;
+    z-index        : 500;
+    transition     : width .28s cubic-bezier(.4, 0, .2, 1);
+    overflow       : hidden;
+}
+.sidebar.collapsed {
+    width: var(--sidebar-col-w);
+}
+
+/* ── Ajuste do layout principal ── */
+.topbar {
+    left       : var(--sidebar-width);
+    transition : left .28s cubic-bezier(.4, 0, .2, 1);
+}
+.main-content {
+    margin-left : var(--sidebar-width);
+    transition  : margin-left .28s cubic-bezier(.4, 0, .2, 1);
+}
+body.sidebar-collapsed .topbar       { left: var(--sidebar-col-w); }
+body.sidebar-collapsed .main-content { margin-left: var(--sidebar-col-w); }
+
+/* ============================================================
+   CABEÇALHO — Logo + Toggle
+   ============================================================ */
+.sidebar-head {
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between;
+    padding         : 0 12px;
+    height          : var(--topbar-h);
+    border-bottom   : 1px solid var(--sidebar-border);
+    flex-shrink     : 0;
+    gap             : 8px;
+    /* NÃO usar overflow:hidden aqui — cortaria o SVG */
+}
+
+.sidebar-logo-wrap {
+    display    : flex;
+    align-items: center;
+    gap        : 10px;
+    min-width  : 0;      /* permite encolher sem forçar overflow */
+    overflow   : hidden;
+    cursor     : pointer;
+}
+
+/* ── SVG — CORREÇÃO: nunca deixar ser comprimido ── */
+.sidebar-svg {
+    width      : 36px;
+    height     : 36px;
+    min-width  : 36px;   /* ← garante tamanho mínimo */
+    flex-shrink: 0;      /* ← nunca comprime */
+    display    : block;
+}
+
+/* ── Textos da marca ── */
+.sidebar-brand {
+    display        : flex;
+    flex-direction : column;
+    min-width      : 0;
+    overflow       : hidden;
+    white-space    : nowrap;
+    transition     : opacity .2s, width .28s;
+}
+.sidebar.collapsed .sidebar-brand {
+    opacity       : 0;
+    width         : 0;
+    pointer-events: none;
+}
+
+.brand-name {
+    font-size  : 17px;
+    font-weight: 800;
+    color      : #fff;
+    line-height: 1.1;
+}
+.brand-name span { color: var(--primary, #7c3aed); }
+
+.brand-tag {
+    font-size     : 9px;
+    font-weight   : 600;
+    color         : rgba(255, 255, 255, 0.35);
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    margin-top    : 2px;
+}
+
+/* ── Botão toggle ── */
+.sidebar-toggle {
+    width           : 28px;
+    height          : 28px;
+    min-width       : 28px;
+    border-radius   : 50%;
+    border          : 1px solid var(--sidebar-border);
+    background      : rgba(255, 255, 255, 0.05);
+    color           : rgba(255, 255, 255, 0.5);
+    font-size       : 11px;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    cursor          : pointer;
+    flex-shrink     : 0;
+    transition      : background .18s, color .18s, transform .28s;
+}
+.sidebar-toggle:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color     : #fff;
+}
+.sidebar.collapsed .sidebar-toggle { transform: rotate(180deg); }
+
+/* ============================================================
+   NAV — Área de navegação
+   ============================================================ */
+.sidebar-nav {
+    flex           : 1;
+    overflow-y     : auto;
+    overflow-x     : hidden;
+    padding        : 10px 8px;
+    display        : flex;
+    flex-direction : column;
+    gap            : 2px;
+    scrollbar-width: none;
+}
+.sidebar-nav::-webkit-scrollbar { display: none; }
+
+/* ── Separador ── */
+.sbi-sep {
+    height    : 1px;
+    background: var(--sidebar-border);
+    margin    : 6px 4px;
+    flex-shrink: 0;
+}
+
+/* ── Item base ── */
+.sbi {
+    display       : flex;
+    align-items   : center;
+    gap           : 10px;
+    padding       : 10px;
+    border-radius : 10px;
+    color         : rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    cursor        : pointer;
+    transition    : background .15s, color .15s;
+    white-space   : nowrap;
+    min-height    : 42px;
+    flex-shrink   : 0;
+    position      : relative;
+}
+.sbi:hover  { background: var(--sidebar-hover); color: rgba(255, 255, 255, 0.88); }
+.sbi.active { background: var(--sidebar-active); color: var(--primary, #7c3aed); }
+
+.sbi-icon {
+    width      : 20px;
+    font-size  : 15px;
+    text-align : center;
+    flex-shrink: 0;
+}
+
+.sbi-label {
+    flex         : 1;
+    font-size    : 13px;
+    font-weight  : 500;
+    overflow     : hidden;
+    text-overflow: ellipsis;
+    transition   : opacity .2s;
+}
+.sidebar.collapsed .sbi-label { opacity: 0; width: 0; pointer-events: none; }
+
+.sbi-badge {
+    background   : #ef4444;
+    color        : #fff;
+    font-size    : 10px;
+    font-weight  : 700;
+    padding      : 1px 6px;
+    border-radius: 10px;
+    min-width    : 18px;
+    text-align   : center;
+    flex-shrink  : 0;
+    transition   : opacity .2s;
+}
+.sidebar.collapsed .sbi-badge { opacity: 0; }
+
+.sbi-chevron {
+    font-size  : 10px;
+    margin-left: auto;
+    flex-shrink: 0;
+    transition : transform .22s, opacity .2s;
+    color      : rgba(255, 255, 255, 0.3);
+}
+.sidebar.collapsed .sbi-chevron { opacity: 0; }
+.sbi-group.open .sbi-chevron    { transform: rotate(90deg); }
+
+/* ── Tooltip no colapsado ── */
+.sidebar.collapsed .sbi[data-tip]:hover::after {
+    content      : attr(data-tip);
+    position     : absolute;
+    left         : calc(var(--sidebar-col-w) + 4px);
+    top          : 50%;
+    transform    : translateY(-50%);
+    background   : rgba(15, 13, 26, 0.95);
+    color        : #fff;
+    font-size    : 12px;
+    font-weight  : 600;
+    padding      : 5px 10px;
+    border-radius: 7px;
+    white-space  : nowrap;
+    pointer-events: none;
+    z-index      : 600;
+    box-shadow   : 0 4px 14px rgba(0,0,0,.4);
+}
+
+/* ============================================================
+   GRUPOS — Accordion
+   ============================================================ */
+.sbi-group { display: flex; flex-direction: column; }
+.sbi-parent { user-select: none; }
+
+.sbi-children {
+    max-height : 0;
+    overflow   : hidden;
+    transition : max-height .28s cubic-bezier(.4, 0, .2, 1);
+    padding-left: 8px;
+}
+.sbi-group.open .sbi-children          { max-height: 500px; }
+.sidebar.collapsed .sbi-children       { max-height: 0 !important; }
+
+/* ── Sub-item ── */
+.sbi-child {
+    display        : flex;
+    align-items    : center;
+    gap            : 9px;
+    padding        : 8px 10px 8px 16px;
+    border-radius  : 8px;
+    color          : rgba(255, 255, 255, 0.45);
+    font-size      : 12.5px;
+    font-weight    : 500;
+    text-decoration: none;
+    transition     : background .15s, color .15s;
+    white-space    : nowrap;
+    position       : relative;
+    margin-bottom  : 1px;
+}
+.sbi-child::before {
+    content      : '';
+    position     : absolute;
+    left         : 5px;
+    top          : 50%;
+    transform    : translateY(-50%);
+    width        : 4px;
+    height       : 4px;
+    border-radius: 50%;
+    background   : rgba(255, 255, 255, 0.2);
+    transition   : background .15s;
+}
+.sbi-child:hover              { background: var(--sidebar-hover); color: rgba(255,255,255,.88); }
+.sbi-child:hover::before      { background: rgba(255,255,255,.5); }
+.sbi-child.active             { background: var(--sidebar-active); color: var(--primary, #7c3aed); font-weight: 600; }
+.sbi-child.active::before     { background: var(--primary, #7c3aed); }
+.sbi-child i                  { width: 16px; text-align: center; font-size: 12px; flex-shrink: 0; }
+
+.sbi-badge-sm {
+    margin-left  : auto;
+    background   : #ef4444;
+    color        : #fff;
+    font-size    : 10px;
+    font-weight  : 700;
+    padding      : 1px 5px;
+    border-radius: 8px;
+    min-width    : 16px;
+    text-align   : center;
+}
+
+/* ============================================================
+   RODAPÉ — Usuário
+   ============================================================ */
+.sidebar-bottom {
+    padding   : 10px 8px;
+    border-top: 1px solid var(--sidebar-border);
+    flex-shrink: 0;
+}
+
+.user-card {
+    display    : flex;
+    align-items: center;
+    gap        : 10px;
+    padding    : 9px 10px;
+    border-radius: 10px;
+    cursor     : pointer;
+    transition : background .15s;
+    overflow   : hidden;
+}
+.user-card:hover { background: var(--sidebar-hover); }
+
+.user-avatar {
+    width          : 34px;
+    height         : 34px;
+    min-width      : 34px;
+    border-radius  : 50%;
+    background     : var(--primary, #7c3aed);
+    color          : #fff;
+    font-size      : 12px;
+    font-weight    : 700;
+    display        : flex;
+    align-items    : center;
+    justify-content: center;
+    flex-shrink    : 0;
+    box-shadow     : 0 0 0 2px rgba(124, 58, 237, 0.35);
+}
+
+.user-info {
+    min-width : 0;
+    overflow  : hidden;
+    white-space: nowrap;
+    transition: opacity .2s, width .28s;
+}
+.sidebar.collapsed .user-info { opacity: 0; width: 0; pointer-events: none; }
+
+.user-name {
+    font-size    : 13px;
+    font-weight  : 700;
+    color        : rgba(255, 255, 255, 0.85);
+    overflow     : hidden;
+    text-overflow: ellipsis;
+}
+.user-role {
+    font-size    : 11px;
+    color        : rgba(255, 255, 255, 0.35);
+    margin-top   : 1px;
+    overflow     : hidden;
+    text-overflow: ellipsis;
+}
+
+/* ============================================================
+   OVERLAY + FLYOUT
+   ============================================================ */
+.sb-overlay {
+    display   : none;
+    position  : fixed;
+    inset     : 0;
+    z-index   : 490;
+    background: transparent;
+}
+.sb-overlay.open { display: block; }
+
+.sb-flyout {
+    position      : fixed;
+    top           : 0;
+    left          : var(--sidebar-col-w);
+    height        : 100vh;
+    width         : 220px;
+    background    : var(--sidebar-bg);
+    border-right  : 1px solid rgba(255, 255, 255, 0.07);
+    box-shadow    : 6px 0 30px rgba(0, 0, 0, 0.4);
+    z-index       : 495;
+    display       : flex;
+    flex-direction: column;
+    padding       : 20px 0 16px;
+    transform     : translateX(-110%);
+    opacity       : 0;
+    transition    : transform .22s cubic-bezier(.4, 0, .2, 1),
+                    opacity   .22s cubic-bezier(.4, 0, .2, 1);
+    pointer-events: none;
+}
+.sb-flyout.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+
+.fly-title {
+    font-size     : 10px;
+    font-weight   : 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color         : rgba(255, 255, 255, 0.35);
+    padding       : 0 16px 12px;
+    display       : flex;
+    align-items   : center;
+    gap           : 8px;
+    border-bottom : 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom : 8px;
+}
+.fly-title i { font-size: 11px; }
+
+.fly-link {
+    display        : flex;
+    align-items    : center;
+    gap            : 10px;
+    padding        : 9px 16px;
+    font-size      : 13px;
+    font-weight    : 500;
+    color          : rgba(255, 255, 255, 0.5);
+    text-decoration: none;
+    border-radius  : 9px;
+    margin         : 1px 8px;
+    transition     : background .15s, color .15s;
+}
+.fly-link i { width: 16px; text-align: center; font-size: 12px; flex-shrink: 0; }
+.fly-link:hover  { background: rgba(255,255,255,.06); color: rgba(255,255,255,.9); }
+.fly-link.active { background: rgba(124,58,237,.15); color: var(--primary, #7c3aed); font-weight: 600; }
+.fly-link.active i { color: var(--primary, #7c3aed); }
+
+.fly-badge {
+    margin-left  : auto;
+    background   : #ef4444;
+    color        : #fff;
+    font-size    : 10px;
+    font-weight  : 700;
+    padding      : 1px 6px;
+    border-radius: 10px;
+    min-width    : 18px;
+    text-align   : center;
+}
+
+/* ============================================================
+   /* ============================================================
+   TEMAS — Claro / Escuro via classe no body
+   ============================================================ */
+
+/* ── MODO ESCURO (padrão do sidebar original) ── */
+body.mode-dark .sidebar {
+    background  : #0A0F1E;
+    border-right: 1px solid rgba(0,102,255,0.15);
+    box-shadow  : 4px 0 24px rgba(0,0,0,0.35);
+}
+body.mode-dark .sidebar-head    { border-bottom-color: rgba(0,102,255,0.15); background: #0A0F1E; }
+body.mode-dark .sidebar-bottom  { border-top-color: rgba(0,102,255,0.15); background: #0A0F1E; }
+body.mode-dark .sbi-sep         { background: rgba(0,102,255,0.15); }
+body.mode-dark .brand-name      { color: #ffffff; }
+body.mode-dark .brand-tag       { color: rgba(255,255,255,0.35); }
+body.mode-dark .sbi             { color: rgba(255,255,255,0.5); }
+body.mode-dark .sbi:hover       { color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.06); }
+body.mode-dark .sbi.active      { color: var(--primary); background: rgba(124,58,237,0.18); }
+body.mode-dark .sbi-icon        { color: rgba(255,255,255,0.4); }
+body.mode-dark .sbi-chevron     { color: rgba(255,255,255,0.3); }
+body.mode-dark .sbi-child       { color: rgba(255,255,255,0.45); }
+body.mode-dark .sbi-child:hover { color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.06); }
+body.mode-dark .sbi-child.active{ color: var(--primary); }
+body.mode-dark .user-name       { color: rgba(255,255,255,0.85); }
+body.mode-dark .user-role       { color: rgba(255,255,255,0.35); }
+body.mode-dark .sb-flyout       { background: #0A0F1E; border-right-color: rgba(255,255,255,0.07); }
+body.mode-dark .fly-link        { color: rgba(255,255,255,0.5); }
+body.mode-dark .fly-link:hover  { color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.06); }
+body.mode-dark .fly-link.active { color: var(--primary); }
+body.mode-dark .fly-title       { color: rgba(255,255,255,0.35); border-bottom-color: rgba(255,255,255,0.06); }
+
+/* ── MODO CLARO ── */
+body.mode-light .sidebar {
+    background  : #F4F6FB;
+    border-right: 1px solid #DDE3F0;
+    box-shadow  : 4px 0 20px rgba(0,40,120,0.08);
+}
+body.mode-light .sidebar-head   { border-bottom-color: #DDE3F0; background: #F4F6FB; }
+body.mode-light .sidebar-bottom { border-top-color: #DDE3F0; background: #F4F6FB; }
+body.mode-light .sbi-sep        { background: #DDE3F0; }
+body.mode-light .brand-name     { color: #0D1B3E; }
+body.mode-light .brand-tag      { color: #6B7A99; }
+body.mode-light .sbi            { color: #3D4E6B; }
+body.mode-light .sbi:hover      { color: #0D1B3E; background: rgba(0,102,255,0.07); }
+body.mode-light .sbi.active     { color: var(--primary); background: rgba(0,102,255,0.12); }
+body.mode-light .sbi-icon       { color: #8496B8; }
+body.mode-light .sbi-chevron    { color: #8496B8; }
+body.mode-light .sbi-child      { color: rgba(61,78,107,0.7); }
+body.mode-light .sbi-child:hover{ color: #0D1B3E; background: rgba(0,102,255,0.07); }
+body.mode-light .sbi-child.active{ color: var(--primary); background: rgba(0,102,255,0.12); }
+body.mode-light .user-name      { color: #0D1B3E; }
+body.mode-light .user-role      { color: #6B7A99; }
+body.mode-light .sb-flyout      { background: #F4F6FB; border-right-color: #DDE3F0; }
+body.mode-light .fly-link       { color: #3D4E6B; }
+body.mode-light .fly-link:hover { color: #0D1B3E; background: rgba(0,102,255,0.07); }
+body.mode-light .fly-link.active{ color: var(--primary); }
+body.mode-light .fly-title      { color: #8496B8; border-bottom-color: #DDE3F0; }
+
+/* Tooltip no modo claro */
+body.mode-light .sidebar.collapsed .sbi[data-tip]:hover::after,
+body.mode-light .sidebar.collapsed .sbi-group[data-tip] > .sbi-parent:hover::after {
+    background: #0D1B3E;
+    color: #ffffff;
+    border-color: #DDE3F0;
+}

@@ -1,0 +1,220 @@
+/* ============================================================
+   DiTech — Sidebar v3: Ícones + Flyout
+   Adicione isto no seu arquivo CSS principal (ex: style.css)
+   ============================================================ */
+
+/* ── Largura fixa do sidebar ── */
+.sb {
+    width: 62px;
+    min-height: 100vh;
+    background: var(--sidebar-bg, #0f0d1a);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 500;
+    border-right: 1px solid rgba(255,255,255,.06);
+    box-shadow: 2px 0 20px rgba(0,0,0,.3);
+}
+
+/* ── Ajuste do conteúdo principal para não ficar sob o sidebar ── */
+.main-content, main, .page-wrapper {
+    margin-left: 62px;
+}
+
+/* ── Logo ── */
+.sb-logo {
+    width: 38px;
+    height: 38px;
+    margin: 14px auto 10px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.sb-logo svg { width: 100%; height: 100%; }
+
+/* ── Nav container ── */
+.sb-nav {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0;
+    width: 100%;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.sb-nav::-webkit-scrollbar { display: none; }
+
+/* ── Separador ── */
+.sb-sep {
+    width: 28px;
+    height: 1px;
+    background: rgba(255,255,255,.08);
+    margin: 5px 0;
+}
+
+/* ── Ícone de grupo ── */
+.sb-icon {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,.4);
+    font-size: 16px;
+    transition: background .18s, color .18s, transform .15s;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+.sb-icon:hover {
+    background: rgba(255,255,255,.07);
+    color: rgba(255,255,255,.85);
+    transform: scale(1.05);
+}
+.sb-icon.active {
+    background: var(--primary, #7c3aed);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(124,58,237,.45);
+}
+.sb-icon.active:hover { transform: none; }
+
+/* ── Ponto de notificação ── */
+.sb-dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef4444;
+    border: 1.5px solid var(--sidebar-bg, #0f0d1a);
+}
+
+/* ── Avatar ── */
+.sb-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--primary, #7c3aed);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+    transition: box-shadow .2s, transform .15s;
+    box-shadow: 0 0 0 2px rgba(124,58,237,.3);
+}
+.sb-avatar:hover {
+    box-shadow: 0 0 0 3px rgba(124,58,237,.6);
+    transform: scale(1.05);
+}
+
+/* ── Overlay ── */
+.sb-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 490;
+    background: transparent;
+}
+.sb-overlay.open { display: block; }
+
+/* ── Flyout panel ── */
+.sb-flyout {
+    position: fixed;
+    top: 0;
+    left: 62px;
+    height: 100vh;
+    width: 220px;
+    background: var(--sidebar-bg, #0f0d1a);
+    border-right: 1px solid rgba(255,255,255,.07);
+    box-shadow: 6px 0 30px rgba(0,0,0,.4);
+    z-index: 495;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0 16px;
+    transform: translateX(-110%);
+    opacity: 0;
+    transition: transform .22s cubic-bezier(.4,0,.2,1),
+                opacity   .22s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+}
+.sb-flyout.open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ── Cabeçalho do flyout ── */
+.fly-title {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,.35);
+    padding: 0 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+    margin-bottom: 8px;
+}
+.fly-title i { font-size: 11px; }
+
+/* ── Link dentro do flyout ── */
+.fly-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,.5);
+    text-decoration: none;
+    border-radius: 9px;
+    margin: 1px 8px;
+    transition: background .15s, color .15s;
+    position: relative;
+}
+.fly-link i {
+    width: 16px;
+    text-align: center;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+.fly-link:hover {
+    background: rgba(255,255,255,.06);
+    color: rgba(255,255,255,.9);
+}
+.fly-link.active {
+    background: var(--primary-soft, rgba(124,58,237,.15));
+    color: var(--primary, #7c3aed);
+    font-weight: 600;
+}
+.fly-link.active i { color: var(--primary, #7c3aed); }
+
+/* ── Badge do flyout ── */
+.fly-badge {
+    margin-left: auto;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+}
